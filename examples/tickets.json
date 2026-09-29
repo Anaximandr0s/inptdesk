@@ -1,0 +1,7 @@
+[
+  {"id": "INPT-2026-0042", "title": "Wi-Fi drops in the library", "body": "Eduroam disconnects every few minutes on the second floor.", "status": "open"},
+  {"id": "INPT-2026-0043", "title": "Projector in Amphi 2 has no signal", "body": "HDMI input shows a black screen.", "status": "open"},
+  {"id": "INPT-2026-0044", "title": "Lab VM quota too small", "body": "Networking lab needs 4 VMs per group.", "status": "pending"},
+  {"id": "INPT-2026-0045", "title": "Badge not recognised at the residence door", "body": "Started after the card was renewed.", "status": "closed"},
+  {"id": "INPT-2026-0046", "title": "Cannot reach the GPU server over VPN", "body": "SSH times out from home.", "status": "open"}
+]

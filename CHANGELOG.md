@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- `import` keeps attachments next to the ticket store.
+- Packaging cleanup.
+
 ## 0.3.0
 
 - Add `export`.

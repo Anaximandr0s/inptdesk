@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="inptdesk logo">
+  <rect width="128" height="128" rx="26" fill="#0b2545"/>
+  <path d="M22 62h84v14a9 9 0 0 0 0 18v14H22V94a9 9 0 0 0 0-18z" fill="#f4f7fb"/>
+  <path d="M36 80h38M36 92h54" stroke="#0b2545" stroke-width="6" stroke-linecap="round"/>
+  <g fill="none" stroke="#3ddc97" stroke-width="6" stroke-linecap="round">
+    <path d="M46 36a26 26 0 0 1 36 0"/>
+    <path d="M34 24a43 43 0 0 1 60 0"/>
+  </g>
+  <circle cx="64" cy="49" r="7" fill="#3ddc97"/>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 220" width="820" height="220" role="img" aria-label="inptdesk">
+  <rect width="820" height="220" rx="18" fill="#0b2545"/>
+  <g stroke="#1d4e7a" stroke-width="2" fill="none">
+    <path d="M560 200 640 40 720 200M590 140h100M575 170h130M605 110h70M618 84h44"/>
+    <path d="M610 30a42 42 0 0 1 60 0M592 14a68 68 0 0 1 96 0"/>
+  </g>
+  <circle cx="640" cy="40" r="6" fill="#3ddc97"/>
+  <g transform="translate(48 46)">
+    <path d="M0 40h92v16a10 10 0 0 0 0 20v16H0V76a10 10 0 0 0 0-20z" fill="#f4f7fb"/>
+    <path d="M18 60h38M18 74h56" stroke="#0b2545" stroke-width="6" stroke-linecap="round"/>
+    <path d="M28 22a28 28 0 0 1 38 0M16 8a46 46 0 0 1 62 0" stroke="#3ddc97" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+  <text x="176" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="58" font-weight="700" fill="#f4f7fb">inptdesk</text>
+  <text x="178" y="146" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="19" fill="#b8c9dd">Campus helpdesk tickets from the terminal</text>
+  <text x="178" y="174" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#3ddc97">Unofficial student project, inspired by INPT</text>
+</svg>

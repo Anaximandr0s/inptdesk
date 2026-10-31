@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (0.4)
+
+- Onboarding guide, work cards and verification bot.
+
 ## 0.3.1
 
 - `import` keeps attachments next to the ticket store.

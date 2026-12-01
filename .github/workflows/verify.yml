@@ -1,0 +1,58 @@
+name: Verify onboarding PR
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+    branches: [main]
+permissions: {}
+concurrency:
+  group: verify-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  judge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      passed: ${{ steps.judge.outputs.passed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the sandbox from trusted files only
+        run: docker build -q -t inptdesk-judge:local .github/bot
+      - name: Fetch the pull request as data
+        env:
+          TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git init -q "$RUNNER_TEMP/pr"
+          git -C "$RUNNER_TEMP/pr" -c http.extraheader="AUTHORIZATION: basic $auth" \
+            fetch -q --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$HEAD_SHA"
+      - name: Judge
+        id: judge
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 .github/bot/judge.py "$RUNNER_TEMP/pr" "$HEAD_SHA"
+  reply:
+    needs: judge
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 .github/bot/verify.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PIECE_2: ${{ secrets.PIECE_2 }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PASSED: ${{ needs.judge.outputs.passed }}

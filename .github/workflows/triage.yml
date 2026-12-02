@@ -1,0 +1,27 @@
+name: Triage vulnerability report
+on:
+  issues:
+    types: [opened, edited]
+permissions: {}
+concurrency:
+  group: triage-${{ github.event.issue.number }}
+  cancel-in-progress: false
+jobs:
+  triage:
+    if: contains(github.event.issue.labels.*.name, 'security-report')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 .github/bot/triage.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PIECE_3: ${{ secrets.PIECE_3 }}
+          ANSWER_KEY: ${{ secrets.ANSWER_KEY }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}

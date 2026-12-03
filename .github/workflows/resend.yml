@@ -1,0 +1,29 @@
+name: Resend
+on:
+  issue_comment:
+    types: [created]
+permissions: {}
+concurrency:
+  group: resend-${{ github.event.issue.number }}
+  cancel-in-progress: false
+jobs:
+  resend:
+    if: startsWith(github.event.comment.body, '/resend')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 .github/bot/resend.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PIECE_2: ${{ secrets.PIECE_2 }}
+          PIECE_3: ${{ secrets.PIECE_3 }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+          COMMENT_BODY: ${{ github.event.comment.body }}

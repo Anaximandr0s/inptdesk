@@ -7,6 +7,7 @@ import urllib.error
 import api
 import hall_of_fame
 import messages
+import seal
 
 MAX_CHANGED_LINES = 200
 INSTALL = re.compile(r"python -m pip install -e [\"']?\.")
@@ -24,7 +25,12 @@ def allowed(path: str) -> bool:
 
 
 def problems(
-    author: str, ticket: dict | None, files: list[dict], readme: str, passed: bool
+    author: str,
+    ticket: dict | None,
+    files: list[dict],
+    readme: str,
+    passed: bool,
+    sealed: bool,
 ) -> list[str]:
     found = []
     if not passed:
@@ -45,6 +51,8 @@ def problems(
         found.append(f"Keep the change under {MAX_CHANGED_LINES} lines.")
     if not INSTALL.search(readme) or WRONG_INSTALL in readme:
         found.append("The install instructions in `README.md` are still not right.")
+    if not sealed:
+        found.append(f"{seal.MISSING_KEY}, then edit this pull request.")
     return found
 
 
@@ -73,19 +81,22 @@ def main() -> None:
     readme = optional(
         api.repo_path(f"contents/README.md?ref={sha}", pull["head"]["repo"]["full_name"]), raw=True
     )
+    key = seal.find_key(ticket["body"]) if ticket else None
+    sealed = seal.seal(os.environ["PIECE_2"], key)
     found = problems(
         author,
         ticket,
         api.paginate(api.repo_path(f"pulls/{number}/files")),
         readme or "",
         os.environ.get("PASSED") == "true",
+        sealed is not None,
     )
     if found:
         bullets = "\n".join(f"- {item}" for item in found)
         api.comment(number, f"Not ready to pass yet:\n\n{bullets}\n\nPush a fix or edit this PR.")
         return
     api.add_label(number, "stage-2-passed")
-    api.comment(number, messages.burning_comment(messages.WELCOME, os.environ["PIECE_2"]))
+    api.comment(number, messages.burning_comment(messages.WELCOME, sealed))
     closed = api.request("PATCH", api.repo_path(f"pulls/{number}"), {"state": "closed"})
     api.request("PATCH", api.repo_path(f"issues/{ticket_number}"), {"state": "closed"})
     hall_of_fame.update(closed)

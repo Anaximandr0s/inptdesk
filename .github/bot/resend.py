@@ -4,6 +4,7 @@ import os
 
 import api
 import messages
+import seal
 
 
 def which(issue: dict, requester: str) -> tuple[str, str] | None:
@@ -27,8 +28,12 @@ def main() -> None:
     if due is None:
         return
     cover, variable = due
+    sealed = seal.seal(os.environ[variable], seal.key_of(os.environ["COMMENT_AUTHOR"]))
+    if sealed is None:
+        api.comment(number, f"{seal.MISSING_KEY}, then send `/resend` again.")
+        return
     api.add_label(number, "resent")
-    api.comment(number, messages.burning_comment(cover, os.environ[variable]))
+    api.comment(number, messages.burning_comment(cover, sealed))
 
 
 if __name__ == "__main__":

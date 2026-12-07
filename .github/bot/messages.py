@@ -34,11 +34,14 @@ def burning_comment(cover: str, secret: str, now: float | None = None) -> str:
 WELCOME = (
     "✅ Tests passed, welcome to the team. Your change was verified against the base tests "
     "and a set of fresh inputs. We close this pull request without merging so that the next "
-    "colleague can start from the same ticket. Read the whole message carefully before you move on."
+    "colleague can start from the same ticket. Read the whole message carefully before you "
+    "move on. "
+    "What it carries is locked to the key in your onboarding ticket."
 )
 
 ACKNOWLEDGED = (
     "Thank you, we reproduced the problem and accept your report. The details you sent have "
     "been removed from this thread to protect other users while a fix is prepared. This "
-    "acknowledgment is the only receipt you will get, so read it carefully."
+    "acknowledgment is the only receipt you will get, so read it carefully. "
+    "What it carries is locked to the key in your onboarding ticket."
 )

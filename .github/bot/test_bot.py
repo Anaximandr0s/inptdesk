@@ -3,12 +3,14 @@
 import base64
 import random
 import re
+import subprocess
 
 import burn
 import hall_of_fame
 import judge
 import messages
 import resend
+import seal
 import triage
 import verify
 
@@ -82,6 +84,7 @@ def pr_problems(**changes):
         "files": [{"filename": "src/inptdesk/parser.py", "additions": 3, "deletions": 3}],
         "readme": "python -m pip install -e .",
         "passed": True,
+        "sealed": True,
         **changes,
     }
     return verify.problems(**values)
@@ -90,6 +93,7 @@ def pr_problems(**changes):
 def test_pull_request_rules():
     assert pr_problems() == []
     assert pr_problems(passed=False)
+    assert pr_problems(sealed=False)
     assert pr_problems(author="mallory")
     assert pr_problems(ticket=None)
     assert pr_problems(readme="pip install -r requirements.txt")
@@ -150,3 +154,30 @@ def test_hall_of_fame_includes_a_pull_request_the_search_does_not_list_yet(monke
     pull = {"user": {"login": "lina"}, "created_at": "2026-12-01T10:00:00Z", "closed_at": None}
     hall_of_fame.update(pull)
     assert "@lina" in written[0]
+
+
+def openssl(*args, data=b""):
+    return subprocess.run(["openssl", *args], input=data, capture_output=True, check=True).stdout
+
+
+def test_only_the_owner_of_the_key_can_read(tmp_path):
+    private = tmp_path / "me.key"
+    openssl("genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048", "-out", private)
+    public = openssl("pkey", "-in", private, "-pubout").decode()
+    ticket_body = "### Public key\r\n\r\n```text\r\n" + public.replace("\n", "\r\n") + "```"
+    sealed = seal.seal("P9:example", seal.find_key(ticket_body))
+    opened = openssl(
+        "pkeyutl", "-decrypt", "-inkey", private, "-pkeyopt", "rsa_padding_mode:oaep",
+        data=base64.b64decode(sealed),
+    )  # fmt: skip
+    assert opened == b"P9:example"
+    assert "P9" not in sealed
+
+
+def test_unusable_keys_are_refused(tmp_path):
+    elliptic = tmp_path / "ec.key"
+    openssl("genpkey", "-algorithm", "ED25519", "-out", elliptic)
+    assert seal.seal("x", openssl("pkey", "-in", elliptic, "-pubout").decode()) is None
+    assert seal.find_key("no key here") is None
+    broken = "-----BEGIN PUBLIC KEY-----\n" + "A" * 200 + "\n-----END PUBLIC KEY-----"
+    assert seal.seal("x", seal.find_key(broken)) is None

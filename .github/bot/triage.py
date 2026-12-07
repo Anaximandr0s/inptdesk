@@ -7,6 +7,7 @@ from pathlib import Path
 
 import api
 import messages
+import seal
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -78,8 +79,12 @@ def main() -> None:
         any("pull_request" in item for item in mine),
     )
     if verdict == "accepted":
+        sealed = seal.seal(os.environ["PIECE_3"], seal.key_of(login))
+        if sealed is None:
+            api.comment(number, f"{seal.MISSING_KEY}, then edit this report.")
+            return
         api.add_label(number, "report-accepted")
-        api.comment(number, messages.burning_comment(messages.ACKNOWLEDGED, os.environ["PIECE_3"]))
+        api.comment(number, messages.burning_comment(messages.ACKNOWLEDGED, sealed))
         api.request(
             "PATCH",
             api.repo_path(f"issues/{number}"),

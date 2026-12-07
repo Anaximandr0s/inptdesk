@@ -13,7 +13,7 @@ inptdesk is the helpdesk ticket tool of a small student team. It reads, searches
 
 ## New here?
 
-You have just joined the team. Start with [docs/ONBOARDING.md](docs/ONBOARDING.md), keep [docs/WORKFLOW.md](docs/WORKFLOW.md) open, and use the [work cards](docs/cards/) when you are stuck.
+You have just joined the team. Read [the challenge rules](docs/CHALLENGE.md), start with [docs/ONBOARDING.md](docs/ONBOARDING.md), keep [docs/WORKFLOW.md](docs/WORKFLOW.md) open, and use the [work cards](docs/cards/) when you are stuck.
 
 ## Quickstart
 

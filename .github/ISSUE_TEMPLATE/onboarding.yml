@@ -10,6 +10,14 @@ body:
       description: A first name or handle is enough. Do not post personal data.
     validations:
       required: true
+  - type: textarea
+    id: key
+    attributes:
+      label: Public key
+      description: Your RSA public key, from docs/ONBOARDING.md. Never paste the private key.
+      render: text
+    validations:
+      required: true
   - type: checkboxes
     id: checklist
     attributes:

@@ -20,8 +20,8 @@ You have just joined the team. Read [the challenge rules](docs/CHALLENGE.md), st
 ```bash
 git clone https://github.com/<your-handle>/inptdesk.git
 cd inptdesk
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
 
 inptdesk import examples/tickets.json
 inptdesk search wi-fi
